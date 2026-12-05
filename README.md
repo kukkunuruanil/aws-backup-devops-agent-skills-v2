@@ -1,40 +1,43 @@
-# aws-backup-devops-agent-skills-v2
+# AWS Backup skills for AWS Ops Agent
 
-Version-controlled AWS Backup expertise for AWS DevOps Agent. Push this repository to GitHub, associate the GitHub account with your Agent Space, and import each Skill directory with **Knowledge > Skills > Add skill > Import from repository**. After you change a Skill in Git, open it in the Agent Space and choose **Sync**.
+Skills, a custom agent, and example memories that let [AWS Ops Agent](https://aws.amazon.com/ops-agent/) (formerly AWS DevOps Agent) investigate failed [AWS Backup](https://aws.amazon.com/backup/) jobs with a structured root cause, and review AWS Backup cost and coverage on a schedule.
 
-This repository is Part 2 of the AWS Backup and AWS DevOps Agent series. Part 1 ([Automate root cause analysis for AWS Backup failures with AWS DevOps Agent](https://aws.amazon.com/blogs/storage/automate-root-cause-analysis-for-aws-backup-failures-with-aws-devops-agent/)) builds the event pipeline that sends failed jobs to the agent.
+> **Sample code.** Everything in this repository is sample code. It is not intended for production use without additional review and testing. Validate it in a non-production environment first, and review its IAM permissions against your organization's policies.
+
+This repository accompanies the AWS Backup and AWS Ops Agent blog series. Part 1, [Automate root cause analysis for AWS Backup failures with AWS DevOps Agent](https://aws.amazon.com/blogs/storage/automate-root-cause-analysis-for-aws-backup-failures-with-aws-devops-agent/), builds the event pipeline that starts an investigation for each failed job.
+
+The layout follows [aws/tools-for-devops-agent](https://github.com/aws/tools-for-devops-agent).
 
 ## Contents
 
-| Path | What it is | Where it goes in the Agent Space |
+| Path | What it is | Agent types |
 |---|---|---|
-| `aws-backup-failure-investigation/` | Investigation playbook for failed backup and copy jobs. Five branches plus reference files. | Skill. Agent types Incident RCA and On-demand. |
-| `aws-backup-posture-evaluation/` | Scheduled review of coverage, retention, cross-Region copies, Vault Lock and encryption against your standards. | Skill. Evaluation agent type. Attached to the custom agent. |
-| `aws-backup-cost-optimization/` | Scheduled review of spend you can remove. | Skill. Evaluation agent type. Attached to the custom agent. |
-| `standards-memory/` | Example content for the `backup-standards` memory store. | Custom memory store, attached to the custom agent. |
-| `custom-agent/backup-posture-reviewer.md` | Configuration and system prompt for the scheduled agent. | Custom agent with a schedule trigger. |
-| `directed-actions/elevated-role.yaml` | Optional CloudFormation template for the elevated role that lets the agent carry out an approved fix. | One role per investigated account. |
+| [`skills/aws-backup-failure-investigation/`](skills/aws-backup-failure-investigation/) | Structured root cause for failed backup and copy jobs: five named investigation paths, a nine-part root cause, and validation against the AWS Backup Developer Guide | Incident RCA, On-demand (`INCIDENT_RCA`, `CHAT`) |
+| [`skills/aws-backup-incident-summary/`](skills/aws-backup-incident-summary/) | Card and Slack reply layout for those investigations: failed job, data at risk, cause, proof, blast radius, fix | Incident UI (`INCIDENT_UI`) |
+| [`skills/aws-backup-cost-optimization/`](skills/aws-backup-cost-optimization/) | Backup storage your standards don't require, ranked, with Cost Explorer figures | On-demand, Evaluation (`CHAT`, `PREVENTION`) |
+| [`custom-agents/aws-backup-weekly-review/`](custom-agents/aws-backup-weekly-review/) | Scheduled review that runs the community `aws-backup-coverage-review` skill and the cost skill | Custom agent |
+| [`standards-memory/`](standards-memory/) | Example memories for a `backup-standards` memory store | Custom memory store |
+| [`directed-actions/elevated-role.yaml`](directed-actions/elevated-role.yaml) | Optional elevated role for approved fixes | One role per account |
+| [`docs/`](docs/) | Alignment review, fault-injection test plan, updated bridge Lambda for Part 1 | |
+
+Backup coverage and posture come from the community [`aws-backup-coverage-review`](https://github.com/aws/tools-for-devops-agent/tree/main/skills/aws-backup-coverage-review) skill. Add it from the Skills Catalog. This repository doesn't duplicate it.
+
+## Install
+
+1. Connect a GitHub account to your Agent Space.
+2. In the AWS Ops Agent web app, open **Knowledge**, choose **Skills**, choose **Add skill**, and choose **Import from repository**.
+3. Enter a skill directory URL, for example `https://github.com/kukkunuruanil/aws-backup-devops-agent-skills-v2/tree/main/skills/aws-backup-failure-investigation`, and choose the agent types in the table.
+4. After a change in this repository, choose **Sync** on the skill.
 
 ## Skill inventory
 
-Keep this table current. Two Skills that cover the same alarm or symptom can conflict or duplicate work.
-
-| Skill | Agent type | Covers | Does not cover |
-|---|---|---|---|
-| `aws-backup-failure-investigation` | Incident RCA, On-demand | Backup and copy jobs in FAILED, ABORTED, EXPIRED. Branches: A job could not start or finish, B backup role, C KMS key, D cross-account or cross-Region copy, E Vault Lock retention | Restore job failures, malware scan failures, recovery point indexing failures |
-| `aws-backup-posture-evaluation` | Evaluation | Coverage, retention below standard, copies, Vault Lock, encryption | Over-retention (cost Skill) |
-| `aws-backup-cost-optimization` | Evaluation | Retention above standard, cold storage, redundant copies, expired and orphaned recovery points, unused vaults | Under-retention (posture Skill) |
-
-## Division of knowledge
-
-| Knowledge | Where it lives | Why |
+| Skill | Covers | Doesn't cover |
 |---|---|---|
-| Procedures: how to investigate, how to review | Skills (this repository) | Durable, version controlled, loaded when relevant |
-| Standards: tiers, retention, copies, lock, encryption | `backup-standards` memory store | Changes with policy, without a Skill edit |
-| Corrections to a wrong investigation | `reflections` memory store (managed) | Written from your feedback, read by later investigations of the same alarm |
-| Rules for every session | Agent instructions (AGENTS.md) | Always loaded. Keep it short. |
+| `aws-backup-failure-investigation` | Backup and copy jobs in FAILED, ABORTED, EXPIRED | Restore jobs, coverage, cost |
+| `aws-backup-incident-summary` | How those investigations are presented | The investigation itself |
+| `aws-backup-cost-optimization` | Retention above standard, cold storage, unrequired copies, EXPIRED and orphaned recovery points, empty vaults | Under-protection (coverage review), failed jobs |
+| `aws-backup-coverage-review` (community) | Coverage, plan quality, vault posture, restore testing | Failed jobs, cost |
 
-## Review process
-- Open a pull request for every change to a Skill. The diff is the review.
-- Review each Skill quarterly. Update the `last_verified` comment after a test against a test account.
-- Re-run `docs/fault-injection-plan.md` after any change to a Skill.
+## Status
+
+Version 1.0.0. The skills have not yet been run with the skill active against a test account. Evals are in each skill's `evals/evals.json`. See [`docs/ALIGNMENT_REVIEW.md`](docs/ALIGNMENT_REVIEW.md).

@@ -3,15 +3,15 @@
 Values come from the AWS Backup Developer Guide and re:Post Knowledge Center. Verify against current documentation before relying on them. Account-specific values (your windows, your quotas) belong in a memory store, not here.
 
 ## Scheduling and windows
-| Condition | Threshold | Effect | Branch |
+| Condition | Threshold | Effect | Path |
 |---|---|---|---|
-| AWS database services, snapshot backup near maintenance or automatic backup window | Cannot start 1 hour before or during the window | Snapshot backup fails. Aurora is exempt. | A |
-| Amazon FSx, same condition | Cannot start 3 hours before or during the window | Backup fails. | A |
-| RDS daily 30-minute backup window, when AWS Backup does not manage both snapshots and continuous backups | Backup started during the window | Backup fails. | A |
-| RDS or Aurora backup started from the RDS console while an AWS Backup job runs | Conflict | `Backup job expired before completion.` | A |
-| DynamoDB table being created | Typically a couple of minutes | Backup fails during creation. | A |
-| Amazon EFS, very large file systems | Up to 7 days | Window can expire. Only one backup can be queued at a time. | A |
-| Amazon EBS backups per Region per account | Soft quota 100,000 | Further backups fail. | A |
+| AWS database services, snapshot backup near maintenance or automatic backup window | Cannot start 1 hour before or during the window | Snapshot backup fails. Aurora is exempt. | Job couldn't start or finish |
+| Amazon FSx, same condition | Cannot start 3 hours before or during the window | Backup fails. | Job couldn't start or finish |
+| RDS daily 30-minute backup window, when AWS Backup does not manage both snapshots and continuous backups | Backup started during the window | Backup fails. | Job couldn't start or finish |
+| RDS or Aurora backup started from the RDS console while an AWS Backup job runs | Conflict | `Backup job expired before completion.` | Job couldn't start or finish |
+| DynamoDB table being created | Typically a couple of minutes | Backup fails during creation. | Job couldn't start or finish |
+| Amazon EFS, very large file systems | Up to 7 days | Window can expire. Only one backup can be queued at a time. | Job couldn't start or finish |
+| Amazon EBS backups per Region per account | Soft quota 100,000 | Further backups fail. | Job couldn't start or finish |
 
 ## Completion window
 | Parameter | Meaning |

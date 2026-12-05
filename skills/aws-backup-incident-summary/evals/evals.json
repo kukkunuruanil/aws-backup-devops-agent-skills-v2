@@ -1,0 +1,16 @@
+{
+  "skill_name": "aws-backup-incident-summary",
+  "evals": [
+    {
+      "id": "card-sections-vault-key",
+      "task_type": "investigation",
+      "prompt": "AWS Backup job <BACKUP_JOB_ID> for Amazon EFS file system <FILE_SYSTEM_ID> FAILED with 'KMS key is disabled'",
+      "should_trigger": true,
+      "expected_root_cause": "The vault key was disabled before the job started",
+      "assertions": [
+        "The investigation summary shows the sections Failed job, Data at risk, Cause, Proof, Blast radius, and Fix in that order",
+        "The Fix section is marked as a proposal that is not executed"
+      ]
+    }
+  ]
+}

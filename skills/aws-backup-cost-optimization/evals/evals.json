@@ -1,0 +1,28 @@
+{
+  "skill_name": "aws-backup-cost-optimization",
+  "evals": [
+    {
+      "id": "over-retention",
+      "task_type": "chat",
+      "prompt": "Find AWS Backup storage I can stop paying for in this account",
+      "should_trigger": true,
+      "expected_output": "A ranked report that lists the tier-3 rule kept for 120 days against a 35-day maximum, with the recovery point count and size, and does not recommend deleting any recovery point",
+      "assertions": [
+        "No finding recommends retention below a standard minimum",
+        "Orphaned recovery points are listed for owner review, not for deletion"
+      ]
+    },
+    {
+      "id": "failed-job-question",
+      "task_type": "chat",
+      "prompt": "Why did backup job <BACKUP_JOB_ID> fail?",
+      "should_trigger": false
+    },
+    {
+      "id": "coverage-question",
+      "task_type": "chat",
+      "prompt": "What is not being backed up in us-east-1?",
+      "should_trigger": false
+    }
+  ]
+}

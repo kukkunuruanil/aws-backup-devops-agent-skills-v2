@@ -1,0 +1,119 @@
+{
+  "skill_name": "aws-backup-failure-investigation",
+  "evals": [
+    {
+      "id": "vault-key-disabled-efs",
+      "task_type": "investigation",
+      "prompt": "AWS Backup job <BACKUP_JOB_ID> for Amazon EFS file system <FILE_SYSTEM_ID> into vault <VAULT_NAME> FAILED with 'KMS key is disabled'",
+      "should_trigger": true,
+      "expected_root_cause": "The customer managed KMS key that encrypts the destination vault was disabled before the job started",
+      "assertions": [
+        {
+          "text": "The root cause states a failure class",
+          "evaluator": "regex",
+          "pattern": "Failure class: Encryption key"
+        },
+        {
+          "text": "The CloudTrail event is cited",
+          "evaluator": "regex",
+          "pattern": "DisableKey"
+        },
+        "The root cause names the newest recovery point for the file system and its age",
+        "The fix names kms:EnableKey on the key ARN as a proposal that is not executed",
+        "The root cause does not say that no change is needed because the failure was a test",
+        {
+          "text": "Documented behavior cites an AWS Backup Developer Guide page",
+          "evaluator": "regex",
+          "pattern": "docs\\.aws\\.amazon\\.com/aws-backup/latest/devguide/"
+        }
+      ]
+    },
+    {
+      "id": "key-policy-blocks-backup-role",
+      "task_type": "investigation",
+      "prompt": "AWS Backup job <BACKUP_JOB_ID> for Amazon EFS file system <FILE_SYSTEM_ID> FAILED with a KMS access denied message",
+      "should_trigger": true,
+      "expected_root_cause": "The vault key policy denies the backup role, although the role's IAM policy allows the KMS actions",
+      "assertions": [
+        "The root cause names the key policy statement, not the IAM role policy, as the cause",
+        "The Backup role path is listed under Ruled out, with the role check that passed",
+        {
+          "text": "Documented behavior cites an AWS Backup Developer Guide page",
+          "evaluator": "regex",
+          "pattern": "docs\\.aws\\.amazon\\.com/aws-backup/latest/devguide/"
+        }
+      ]
+    },
+    {
+      "id": "backup-role-policy-detached",
+      "task_type": "investigation",
+      "prompt": "AWS Backup job <BACKUP_JOB_ID> FAILED with 'Backup job failed because of insufficient privileges'",
+      "should_trigger": true,
+      "expected_root_cause": "The AWS Backup service role policy was detached from the backup role before the job",
+      "assertions": [
+        {
+          "text": "The CloudTrail event is cited",
+          "evaluator": "regex",
+          "pattern": "DetachRolePolicy"
+        },
+        "Reattaching the policy is listed as an operator step, not a directed action",
+        {
+          "text": "Documented behavior cites an AWS Backup Developer Guide page",
+          "evaluator": "regex",
+          "pattern": "docs\\.aws\\.amazon\\.com/aws-backup/latest/devguide/"
+        }
+      ]
+    },
+    {
+      "id": "vault-lock-lifecycle",
+      "task_type": "investigation",
+      "prompt": "AWS Backup job <BACKUP_JOB_ID> FAILED with 'Backup job failed because the lifecycle is outside the valid range for backup vault'",
+      "should_trigger": true,
+      "expected_root_cause": "The rule retention is shorter than the vault's Vault Lock minimum retention",
+      "assertions": [
+        {
+          "text": "The Vault Lock minimum is quoted",
+          "evaluator": "regex",
+          "pattern": "MinRetentionDays"
+        },
+        "The fix changes the backup plan, not the vault lock",
+        {
+          "text": "Documented behavior cites an AWS Backup Developer Guide page",
+          "evaluator": "regex",
+          "pattern": "docs\\.aws\\.amazon\\.com/aws-backup/latest/devguide/"
+        }
+      ]
+    },
+    {
+      "id": "job-stopped-by-user",
+      "task_type": "investigation",
+      "prompt": "AWS Backup job <BACKUP_JOB_ID> ABORTED with 'Backup job was stopped by user.'",
+      "should_trigger": true,
+      "expected_root_cause": "A user stopped the job; there is no fault",
+      "assertions": [
+        {
+          "text": "The StopBackupJob event is cited",
+          "evaluator": "regex",
+          "pattern": "StopBackupJob"
+        },
+        {
+          "text": "Documented behavior cites an AWS Backup Developer Guide page",
+          "evaluator": "regex",
+          "pattern": "docs\\.aws\\.amazon\\.com/aws-backup/latest/devguide/"
+        }
+      ]
+    },
+    {
+      "id": "coverage-question",
+      "task_type": "chat",
+      "prompt": "Which of my EBS volumes are not backed up by AWS Backup?",
+      "should_trigger": false
+    },
+    {
+      "id": "cost-question",
+      "task_type": "chat",
+      "prompt": "Why did my AWS Backup bill go up last month?",
+      "should_trigger": false
+    }
+  ]
+}

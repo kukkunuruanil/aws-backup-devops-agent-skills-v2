@@ -8,6 +8,22 @@ This repository accompanies the AWS Backup and AWS Ops Agent blog series. Part 1
 
 The layout follows [aws/tools-for-devops-agent](https://github.com/aws/tools-for-devops-agent).
 
+## How it works
+
+```mermaid
+flowchart LR
+  F["Backup job fails"] --> P["Part 1 pipeline<br/>EventBridge, bridge Lambda, webhook"] --> I["Investigation"]
+  SK["Skills from this repo<br/>failure investigation, incident summary"] --> I
+  I --> R["Structured root cause<br/>cause, proof, blast radius, fix"]
+  R -. "feedback" .-> RF[("reflections")] -.-> I
+  R -. "approve" .-> FX["Directed action<br/>scoped fix"]
+  W["Weekly review agent"] --> C["Coverage review"] & S["Standards compliance"] & O["Cost optimization"]
+  M[("backup-standards memory")] --> S & O
+  C & S & O --> A["One report: ranked gaps and costs"]
+```
+
+Two workflows share one Agent Space. The **reactive** one turns each failed job into a nine-line root cause that is checked against the AWS Backup Developer Guide. The **proactive** one runs a scheduled review of every connected account against standards you keep in memory, so a policy change is a memory edit and not a skill edit. Sequence diagrams, the five investigation paths, permission boundaries, and a component table are in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
 ## Contents
 
 | Path | What it is | Agent types |
@@ -20,6 +36,8 @@ The layout follows [aws/tools-for-devops-agent](https://github.com/aws/tools-for
 | [`standards-memory/`](standards-memory/) | Example memories for a `backup-standards` memory store | Custom memory store |
 | [`directed-actions/elevated-role.yaml`](directed-actions/elevated-role.yaml) | Optional elevated role for approved fixes | One role per account |
 | [`lab/`](lab/) | **Try it yourself.** Setup, fault-injection and test scripts, and a test plan (T0 to T5) for a lab account | |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Workflow diagrams, components, and trust boundaries | |
+| [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) | Symptoms and fixes seen in the lab | |
 | [`docs/`](docs/) | Alignment review, fault-injection test plan, updated bridge Lambda for Part 1 | |
 
 Backup coverage and posture come from the community [`aws-backup-coverage-review`](https://github.com/aws/tools-for-devops-agent/tree/main/skills/aws-backup-coverage-review) skill. Add it from the Skills Catalog. This repository doesn't duplicate it.
@@ -40,6 +58,19 @@ Backup coverage and posture come from the community [`aws-backup-coverage-review
 | `aws-backup-standards-compliance` | Plans, vaults, copies, Vault Lock, and keys against your standards | Coverage (community skill), cost, failed jobs |
 | `aws-backup-cost-optimization` | Retention above standard, cold storage, unrequired copies, EXPIRED and orphaned recovery points, empty vaults | Under-protection (coverage review), failed jobs |
 | `aws-backup-coverage-review` (community) | Coverage, plan quality, vault posture, restore testing | Failed jobs, cost |
+
+## What you create
+
+| Where | What | How |
+|---|---|---|
+| Agent Space | Four skills from this repo (the failure and incident-summary skills Active, others Generic) plus the community `aws-backup-coverage-review` skill | Import from GitHub (see Install) and the Skills Catalog |
+| Agent Space | `backup-standards` memory store with six memories | `lab/scripts/create-standards-memory.sh` or the console |
+| Agent Space | Custom agent `aws-backup-weekly-review` with tools, skills, and the store | Console form plus `use_aws` assignment (see its README) |
+| Member account (optional) | Elevated role for approved fixes | `directed-actions/elevated-role.yaml` |
+
+## Clean up
+
+Deactivate or delete the skills, the custom agent, and the memory store from the Agent Space. In a lab, `lab/README.md` lists the resources the test scripts create and how to remove them. Recommendations the agent creates can't be deleted.
 
 ## Try it in a lab
 

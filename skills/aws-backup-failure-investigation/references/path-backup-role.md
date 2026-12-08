@@ -17,7 +17,12 @@ If this path doesn't explain the failure, the next path is **Encryption key**.
    `kms:GenerateDataKey`, `kms:CreateGrant`).
 4. CloudTrail: `DetachRolePolicy`, `DeleteRolePolicy`, `PutRolePolicy`,
    `UpdateAssumeRolePolicy`, `DeleteRole`.
-5. Tag-based selections: `ProcessBackupPlanSelection` with a `tag:GetResources`
+5. If a `DetachRolePolicy` event hides the policy name, compare the role's
+   attached policies with `AWSBackupDefaultServiceRole` (if it exists) and name
+   the missing policy as "inferred from the default service role". The
+   documented default is `AWSBackupServiceRolePolicyForBackup` ([IAM service
+   roles](https://docs.aws.amazon.com/aws-backup/latest/devguide/iam-service-roles.html)).
+6. Tag-based selections: `ProcessBackupPlanSelection` with a `tag:GetResources`
    error, then service control policies (`organizations:ListPoliciesForTarget`).
 
 ## Read the results

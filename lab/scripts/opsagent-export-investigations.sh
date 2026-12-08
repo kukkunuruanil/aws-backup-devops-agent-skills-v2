@@ -1,7 +1,7 @@
 #!/bin/zsh
 source "${LAB_ENV:-$HOME/.backup-lab.env}" 2>/dev/null || { echo "Missing ${LAB_ENV:-$HOME/.backup-lab.env}. Copy lab/lab.env.example there and fill it in."; exit 1; }
 # Read-only. Exports AWS Ops Agent investigations (backlog tasks), their executions, and journal records
-# to /tmp/opsagent-export/ so Kiro can read them. Changes nothing in AWS.
+# to /tmp/opsagent-export/ for you to read. Changes nothing in AWS.
 # Needs aidevops List*/Get* (the AWS managed AIDevOpsAgentReadOnlyAccess policy covers them).
 set -u
 export AWS_PROFILE=$LAB_PROFILE AWS_REGION=$LAB_REGION

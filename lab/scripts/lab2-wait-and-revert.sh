@@ -4,7 +4,7 @@ source "${LAB_ENV:-$HOME/.backup-lab.env}" 2>/dev/null || { echo "Missing ${LAB_
 #   zsh /tmp/lab2-wait-and-revert.sh <fault> <run-id> <webhook-time-UTC HH:MM:SS> [YYYY-MM-DD]
 #   e.g. zsh /tmp/lab2-wait-and-revert.sh key-disabled KD-B1 21:15:03 2026-12-07
 # Never reverts while the investigation is still running or was updated in the last 5 minutes.
-# Output is also saved to /tmp/lab2-wait.log for Kiro to read.
+# Output is also saved to /tmp/lab2-wait.log for you to read.
 set -u
 exec > >(tee -a /tmp/lab2-wait.log) 2>&1
 export AWS_PROFILE=$LAB_PROFILE AWS_REGION=$LAB_REGION
@@ -71,4 +71,4 @@ def w(x):
 print("\n".join(dict.fromkeys(w(json.load(open(sys.argv[1]))))))' $d/executions.json); do
   aws devops-agent list-journal-records --agent-space-id $SPACE --execution-id $ex --output json > $d/journal-$ex.json
 done
-echo "Exported to $d. Tell Kiro: done $RUN"
+echo "Exported to $d. Done: $RUN"

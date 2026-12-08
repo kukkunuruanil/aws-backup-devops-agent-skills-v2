@@ -3,7 +3,7 @@ source "${LAB_ENV:-$HOME/.backup-lab.env}" 2>/dev/null || { echo "Missing ${LAB_
 # One complete run: wait until the account is quiet, inject the fault, wait for the investigation to conclude,
 # revert, and export the journal.   zsh /tmp/lab2-run.sh <fault> <run-id>
 #   faults: key-disabled | vault-lock | role-policy-detached | stopped-by-user
-# Output is also appended to /tmp/lab2-run.log for Kiro to read.
+# Output is also appended to /tmp/lab2-run.log for you to read.
 set -u
 exec > >(tee -a /tmp/lab2-run.log) 2>&1
 export AWS_PROFILE=$LAB_PROFILE AWS_REGION=$LAB_REGION

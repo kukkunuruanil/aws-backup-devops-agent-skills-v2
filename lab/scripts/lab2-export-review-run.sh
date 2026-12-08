@@ -19,7 +19,7 @@ else:
     for t in sorted(ts,key=lambda t:t["createdAt"],reverse=True)[:8]: sys.stderr.write("  %s %s %s %s\n"%(t["createdAt"][:19],t["taskId"][:8],t.get("taskType"),t["title"][:70]))
 PY
 )
-[ -n "$TID" ] || { echo "Send Kiro the list above."; exit 1; }
+[ -n "$TID" ] || { echo "Check the list above."; exit 1; }
 echo "Review run task: $TID"
 zsh /tmp/opsagent-export-task.sh $TID $L
 aws devops-agent list-recommendations --agent-space-id $SPACE --output json > $D/recommendations.json 2>$D/recommendations.err && echo "Recommendations exported ($(python3 -c "import json;d=json.load(open('$D/recommendations.json'));print(len(next(iter(d.values()))) if d else 0)" 2>/dev/null))" || { echo "list-recommendations failed:"; head -2 $D/recommendations.err; }

@@ -1,7 +1,7 @@
 #!/bin/zsh
 source "${LAB_ENV:-$HOME/.backup-lab.env}" 2>/dev/null || { echo "Missing ${LAB_ENV:-$HOME/.backup-lab.env}. Copy lab/lab.env.example there and fill it in."; exit 1; }
 # Runs the clean backup of the neutral-name ("orders") lab. Read-only checks first, then one backup job.
-# Output is also saved to /tmp/lab2-clean-job.log for Kiro to read.
+# Output is also saved to /tmp/lab2-clean-job.log for you to read.
 set -u
 exec > >(tee /tmp/lab2-clean-job.log) 2>&1
 source /tmp/lab2-env.sh || { echo "Missing /tmp/lab2-env.sh - run /tmp/lab2-setup.sh first"; exit 1; }

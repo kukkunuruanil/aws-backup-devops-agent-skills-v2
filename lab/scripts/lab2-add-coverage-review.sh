@@ -13,6 +13,6 @@ id=$(aws devops-agent list-assets --agent-space-id $SPACE --asset-type skill --q
 if [ -n "$id" ] && [ "$id" != "None" ]; then echo "Already present ($id) - not uploading again"
 else
   printf '%s' "{\"agentSpaceId\":\"$SPACE\",\"assetType\":\"skill\",\"metadata\":{\"agent_types\":[\"CHAT\"],\"status\":\"INACTIVE\"},\"content\":{\"zip\":{\"zipFile\":\"$(base64 -i $Z | tr -d '\n')\"}}}" > /tmp/add-coverage-review.json
-  aws devops-agent create-asset --cli-input-json file:///tmp/add-coverage-review.json --query 'asset.{id:assetId,name:metadata.name,status:metadata.status,types:metadata.agent_types}' --output json || { echo "UPLOAD FAILED. Send Kiro the error text."; exit 1; }
+  aws devops-agent create-asset --cli-input-json file:///tmp/add-coverage-review.json --query 'asset.{id:assetId,name:metadata.name,status:metadata.status,types:metadata.agent_types}' --output json || { echo "UPLOAD FAILED. Check the error text."; exit 1; }
 fi
 zsh /tmp/lab2-review-skills.sh activate

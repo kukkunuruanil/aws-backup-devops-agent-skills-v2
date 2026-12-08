@@ -12,7 +12,7 @@ exec > >(tee /tmp/opsagent-export.log) 2>&1
 mkdir -p $OUT
 
 aws devops-agent list-backlog-tasks --agent-space-id $SPACE --output json > $OUT/tasks.json 2>$OUT/tasks.err \
-  || { echo "list-backlog-tasks failed:"; cat $OUT/tasks.err; echo "If AccessDenied: attach AIDevOpsAgentReadOnlyAccess to the lab-user user."; exit 1; }
+  || { echo "list-backlog-tasks failed:"; cat $OUT/tasks.err; echo "If AccessDenied: attach AIDevOpsAgentReadOnlyAccess to your lab IAM user."; exit 1; }
 
 # Task IDs, whatever the field is called
 python3 - $OUT/tasks.json > $OUT/task-ids.txt <<'PY'

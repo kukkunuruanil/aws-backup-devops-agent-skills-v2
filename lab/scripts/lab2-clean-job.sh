@@ -16,7 +16,7 @@ out=$(aws backup start-backup-job --backup-vault-name $VAULT --resource-arn "$EF
       --lifecycle DeleteAfterDays=7 --query BackupJobId --output text 2>&1)
 if [[ $out == *AccessDenied* || $out == *"Insufficient privileges"* ]]; then
   echo "START DENIED: $out"
-  echo "Most likely cause: the lab-user user can't pass orders-backup-role to AWS Backup."
+  echo "Most likely cause: your lab IAM user can't pass orders-backup-role to AWS Backup."
   echo "Add this statement to the user's policy in the IAM console, wait a minute, and run this script again:"
   echo '{"Effect":"Allow","Action":"iam:PassRole","Resource":"arn:aws:iam::'"$LAB_ACCOUNT"':role/orders-backup-role","Condition":{"StringEquals":{"iam:PassedToService":"backup.amazonaws.com"}}}'
   exit 1

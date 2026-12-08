@@ -10,10 +10,10 @@ Protocol notes for V3:
 - Start = time of "Webhook response: 200" in the Lambda log. End = time the report first names the root cause.
 
 ## Setup events (not measured)
-- 16:19 first volume vol-id-1 disappeared with no DeleteVolume event, likely because the user lacked KMS permissions on the key at creation. Recreated as vol-id-2.
+- 16:19 first volume vol-<id-1> disappeared with no DeleteVolume event, likely because the user lacked KMS permissions on the key at creation. Recreated as vol-<id-2>.
 - 16:24 job a466e5f5-b165-44b1-8d7c-a797b11fc3eb FAILED "volume does not exist". Excluded from results.
 - Clean job 53816898-b71e-4968-98a0-ef7e3a43f1e8 COMPLETED.
-- Key re-enabled after void F3-B1. EFS fs-id-1 created (encrypted, default EFS key); clean EFS job d2c8b3aa-a704-41a2-858c-cc76a6ae96d8 into fi-vault COMPLETED.
+- Key re-enabled after void F3-B1. EFS fs-<id-1> created (encrypted, default EFS key); clean EFS job d2c8b3aa-a704-41a2-858c-cc76a6ae96d8 into fi-vault COMPLETED.
 - Account also runs SpringClean schedules; exemption for lab resources not yet confirmed.
 
 ## Runs
@@ -24,7 +24,7 @@ Protocol notes for V3:
 | F3-B1 | F3 vault key disabled (EFS) | Baseline (Skill Inactive) | db9efbe9-73e4-44b0-8824-179da9859301 | FAILED "KMS key is disabled" | 22:02:05Z (webhook 200) | ~22:03Z cause card ("1m in"); root cause confirmed ~22:04Z ("2m in") | ~1 to cause, ~2 to confirmed root cause (Slack minute resolution; take exact times from the journal) | 0 seen in the Slack thread (confirm in journal) | Yes: named the disabled vault key and the kms:DisableKey CloudTrail event by lab-user at 22:00:59Z | n/a | No: no immediate/short/long-term actions; mitigation was "no change needed" plus re-enable the key | No | Slack thread; evidence/F3-B1-slack.md | VALID: finished ~22:04Z, before the key was re-enabled ~22:05Z. CONFOUND: the agent concluded "deliberate fault-injection test" from the fi- resource names, the earlier key off/on pattern (F3-VOID1), and the hand-started jobs, and so said no change was needed. |
 
 ## Neutral-name lab ("orders"), from 2026-12-03
-- Key alias/orders-backup-key (key-id), vault orders-vault, role orders-backup-role, EFS fs-id-3.
+- Key alias/orders-backup-key (<key-id>), vault orders-vault, role orders-backup-role, EFS fs-<id-3>.
 - First clean job was denied because a zsh modifier turned the role ARN into `...111122223333ole/orders-backup-role` (script bug, fixed). Clean job 150e550f-cfbb-4358-9935-210c56243216 COMPLETED.
 - Skills in the Agent Space match GitHub commit 5800ab1 (verified file lists). All INACTIVE for baselines.
 - Protocol change: 4 minutes between fault and job; faults run with /tmp/lab2-fault.sh; output in /tmp/lab2-fault.log.
@@ -82,7 +82,7 @@ Observations
 ## 2026-12-08, T0 and T1 setup (Part 2 lab)
 - deploy-skills.sh ran: failure skill 1.0.1 uploaded (asset version 4), cost skill (asset version 4), incident summary (asset version 2), new aws-backup-standards-compliance ki-<id> (version 1). All INACTIVE.
 - create-standards-memory.sh ran: store backup-standards ki-<id> with six memories (standards/tiers, coverage, retention, copies, vault-lock, encryption).
-- seed-posture-gaps.sh seed ran: tier-1 plan 8adc38ce-98f0-46c9-bc82-718b03b415e2 (7 days, no copy, vault orders-vault-default with the AWS Backup managed key, selects orders-efs), uncovered tier-1 file system fs-id-2, tier-3 plan at 120 days.
+- seed-posture-gaps.sh seed ran: tier-1 plan 8adc38ce-98f0-46c9-bc82-718b03b415e2 (7 days, no copy, vault orders-vault-default with the AWS Backup managed key, selects orders-efs), uncovered tier-1 file system fs-<id-2>, tier-3 plan at 120 days.
 - Pending: add aws-backup-coverage-review from the catalog (not confirmed), activate the three review skills, create the weekly review custom agent, Run Now.
 - 2026-12-08 03:14Z: aws-backup-coverage-review 1.0.3 (upstream bf2016d) uploaded as a user skill ki-<id> (the catalog entry was not found). Coverage, standards, and cost skills ACTIVE; failure and summary skills INACTIVE.
 - 2026-12-08 03:21Z: custom agent aws-backup-weekly-review created through the API: ki-<id>, three skills and backup-standards attached, no tools, status ACTIVE. Not yet run.

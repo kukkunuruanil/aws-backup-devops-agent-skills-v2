@@ -21,5 +21,5 @@ python3 - "$SPACE" "$MEM" /tmp/retention-new.md > /tmp/retention-update.json <<'
 import json,sys
 print(json.dumps({"agentSpaceId":sys.argv[1],"assetId":sys.argv[2],"content":{"file":{"path":"retention.md","body":{"text":open(sys.argv[3]).read()}}}}))
 PY
-aws devops-agent update-asset --cli-input-json file:///tmp/retention-update.json --query 'asset.{name:metadata.name,version:version}' --output text || { echo "UPDATE FAILED. Send Kiro the error text."; exit 1; }
+aws devops-agent update-asset --cli-input-json file:///tmp/retention-update.json --query 'asset.{name:metadata.name,version:version}' --output text || { echo "UPDATE FAILED. Check the error text."; exit 1; }
 grep "tier-1" /tmp/retention-new.md | head -1

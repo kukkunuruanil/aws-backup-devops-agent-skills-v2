@@ -15,4 +15,4 @@ esac
 for r in "${runs[@]}"; do
   zsh /tmp/lab2-run.sh ${=r} || { echo "Stopped at: $r"; exit 1; }
 done
-echo "Batch $1 finished at $(date -u +%TZ). Tell Kiro: batch $1 done"
+echo "Batch $1 finished at $(date -u +%TZ). Done: batch $1"

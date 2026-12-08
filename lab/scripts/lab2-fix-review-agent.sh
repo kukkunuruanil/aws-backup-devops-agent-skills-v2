@@ -16,7 +16,7 @@ aws devops-agent get-asset --agent-space-id $SPACE --asset-id $AGENT --query 'as
 echo "== adding tools to the agent"
 aws devops-agent update-asset --agent-space-id $SPACE --asset-id $AGENT \
   --metadata '{"tools":["use_aws","lookup_cloudtrail_events","verify_aws_claim"]}' \
-  --query 'asset.metadata.{tools:tools,skills:skills,stores:memory_stores}' --output json || { echo "TOOLS UPDATE FAILED. Send Kiro the error text."; exit 1; }
+  --query 'asset.metadata.{tools:tools,skills:skills,stores:memory_stores}' --output json || { echo "TOOLS UPDATE FAILED. Check the error text."; exit 1; }
 echo "== setting the review skills to GENERIC"
 for id in $LAB_COVERAGE_SKILL $LAB_STANDARDS_SKILL $LAB_COST_SKILL; do
   aws devops-agent update-asset --agent-space-id $SPACE --asset-id $id --metadata '{"agent_types":["GENERIC"]}' \

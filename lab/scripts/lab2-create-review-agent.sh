@@ -24,5 +24,5 @@ print(json.dumps({"agentSpaceId":space,"assetType":"custom_agent",
    "memory_stores":[__import__("os").environ["LAB_STANDARDS_STORE"]]},
  "content":{"file":{"path":"AGENT.md","body":{"text":text}}}}))
 PY
-aws devops-agent create-asset --cli-input-json file:///tmp/create-review-agent.json --query 'asset.{id:assetId,name:metadata.name,skills:metadata.skills,stores:metadata.memory_stores}' --output json || { echo "CREATE FAILED. Send Kiro the error text."; exit 1; }
+aws devops-agent create-asset --cli-input-json file:///tmp/create-review-agent.json --query 'asset.{id:assetId,name:metadata.name,skills:metadata.skills,stores:metadata.memory_stores}' --output json || { echo "CREATE FAILED. Check the error text."; exit 1; }
 echo "Created. Next: web app, Agents, Custom Agents, aws-backup-weekly-review, Run Now."

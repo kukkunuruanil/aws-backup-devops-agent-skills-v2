@@ -31,10 +31,10 @@ if best:
   else echo "$(date -u +%TZ) no run yet"; fi
   sleep 30
 done
-[ -n "$found" ] || { echo "Timed out. Run: zsh /tmp/lab2-check-agent.sh and send Kiro the output."; exit 1; }
+[ -n "$found" ] || { echo "Timed out. Run: zsh /tmp/lab2-check-agent.sh and check its output."; exit 1; }
 echo "Run $found finished. Exporting."
 zsh /tmp/opsagent-export-task.sh $found $L
 D=/tmp/opsagent-export-run/$L
 aws devops-agent list-recommendations --agent-space-id $SPACE --output json > $D/recommendations.json 2>$D/recommendations.err && echo "Recommendations exported" || { echo "list-recommendations failed:"; head -2 $D/recommendations.err; }
 aws devops-agent list-assets --agent-space-id $SPACE --asset-type memory --output json > $D/memories-after.json
-echo "Done. Tell Kiro: done $L"
+echo "Done. Done: $L"

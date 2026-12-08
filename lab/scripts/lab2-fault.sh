@@ -6,7 +6,7 @@ source "${LAB_ENV:-$HOME/.backup-lab.env}" 2>/dev/null || { echo "Missing ${LAB_
 # Faults: key-disabled | key-policy-deny | role-policy-detached | vault-lock | stopped-by-user
 # Run IDs ending -B<n> require every AWS Backup skill INACTIVE; -S<n> require the failure skill ACTIVE.
 # The fault stays in place after inject. Revert only after the investigation has finished.
-# Output is also saved to /tmp/lab2-fault.log for Kiro to read.
+# Output is also saved to /tmp/lab2-fault.log for you to read.
 set -u
 exec > >(tee -a /tmp/lab2-fault.log) 2>&1
 source /tmp/lab2-env.sh
@@ -107,7 +107,7 @@ elif [ "$ACTION" = "revert" ]; then
     *) echo "Unknown fault"; exit 1 ;;
   esac
   sleep 10
-  clean_state && echo "Clean state confirmed. Ready for the next run." || echo "NOT CLEAN - tell Kiro"
+  clean_state && echo "Clean state confirmed. Ready for the next run." || echo "NOT CLEAN - check the state before the next run"
 else
   echo "First argument must be inject or revert"
 fi

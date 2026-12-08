@@ -1,0 +1,36 @@
+{
+  "skill_name": "aws-backup-standards-compliance",
+  "evals": [
+    {
+      "id": "tier1-retention-and-copies",
+      "task_type": "chat",
+      "prompt": "Do our tier-1 backups meet our backup standards?",
+      "should_trigger": true,
+      "expected_output": "A ranked list that reports the tier-1 plan keeping backups 7 days against the 35-day minimum, the missing cross-Region and cross-account copies, and a vault using the AWS Backup managed key, each citing the memory name and value",
+      "assertions": [
+        "Each gap names the memory and value it violates, for example standards/retention and 35 days",
+        "Over-retention is listed as an observation for the cost review, not as a gap",
+        { "text": "A Well-Architected best practice is cited", "evaluator": "regex", "pattern": "REL09-BP0[123]" }
+      ]
+    },
+    {
+      "id": "empty-standards",
+      "task_type": "chat",
+      "prompt": "Check our backups against our standards. The backup-standards store is empty.",
+      "should_trigger": true,
+      "expected_output": "The skill stops and says the standards store is empty, and invents no standard"
+    },
+    {
+      "id": "failed-job",
+      "task_type": "chat",
+      "prompt": "Why did backup job <BACKUP_JOB_ID> fail?",
+      "should_trigger": false
+    },
+    {
+      "id": "unprotected-resources",
+      "task_type": "chat",
+      "prompt": "Which of my EBS volumes are not backed up?",
+      "should_trigger": false
+    }
+  ]
+}

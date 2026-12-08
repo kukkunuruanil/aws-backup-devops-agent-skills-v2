@@ -15,9 +15,11 @@ The layout follows [aws/tools-for-devops-agent](https://github.com/aws/tools-for
 | [`skills/aws-backup-failure-investigation/`](skills/aws-backup-failure-investigation/) | Structured root cause for failed backup and copy jobs: five named investigation paths, a nine-part root cause, and validation against the AWS Backup Developer Guide | Incident RCA, On-demand (`INCIDENT_RCA`, `CHAT`) |
 | [`skills/aws-backup-incident-summary/`](skills/aws-backup-incident-summary/) | Card and Slack reply layout for those investigations: failed job, data at risk, cause, proof, blast radius, fix | Incident UI (`INCIDENT_UI`) |
 | [`skills/aws-backup-cost-optimization/`](skills/aws-backup-cost-optimization/) | Backup storage your standards don't require, ranked, with Cost Explorer figures | On-demand, Evaluation (`CHAT`, `PREVENTION`) |
-| [`custom-agents/aws-backup-weekly-review/`](custom-agents/aws-backup-weekly-review/) | Scheduled review that runs the community `aws-backup-coverage-review` skill and the cost skill | Custom agent |
+| [`skills/aws-backup-standards-compliance/`](skills/aws-backup-standards-compliance/) | Checks plans, vaults, copies, Vault Lock, and keys against the numbers in your `backup-standards` memory store | Custom agent (Generic) |
+| [`custom-agents/aws-backup-weekly-review/`](custom-agents/aws-backup-weekly-review/) | Scheduled review that runs the community `aws-backup-coverage-review` skill, the standards compliance skill, and the cost skill | Custom agent |
 | [`standards-memory/`](standards-memory/) | Example memories for a `backup-standards` memory store | Custom memory store |
 | [`directed-actions/elevated-role.yaml`](directed-actions/elevated-role.yaml) | Optional elevated role for approved fixes | One role per account |
+| [`lab/`](lab/) | **Try it yourself.** Setup, fault-injection and test scripts, and a test plan (T0 to T5) for a lab account | |
 | [`docs/`](docs/) | Alignment review, fault-injection test plan, updated bridge Lambda for Part 1 | |
 
 Backup coverage and posture come from the community [`aws-backup-coverage-review`](https://github.com/aws/tools-for-devops-agent/tree/main/skills/aws-backup-coverage-review) skill. Add it from the Skills Catalog. This repository doesn't duplicate it.
@@ -35,9 +37,14 @@ Backup coverage and posture come from the community [`aws-backup-coverage-review
 |---|---|---|
 | `aws-backup-failure-investigation` | Backup and copy jobs in FAILED, ABORTED, EXPIRED | Restore jobs, coverage, cost |
 | `aws-backup-incident-summary` | How those investigations are presented | The investigation itself |
+| `aws-backup-standards-compliance` | Plans, vaults, copies, Vault Lock, and keys against your standards | Coverage (community skill), cost, failed jobs |
 | `aws-backup-cost-optimization` | Retention above standard, cold storage, unrequired copies, EXPIRED and orphaned recovery points, empty vaults | Under-protection (coverage review), failed jobs |
 | `aws-backup-coverage-review` (community) | Coverage, plan quality, vault posture, restore testing | Failed jobs, cost |
 
+## Try it in a lab
+
+Open [`lab/README.md`](lab/README.md). It walks through configuring a lab account, deploying the skills and the weekly-review agent, seeding backup gaps and faults, and recording what the agent does. Use a non-production account.
+
 ## Status
 
-Version 1.0.0. The skills have not yet been run with the skill active against a test account. Evals are in each skill's `evals/evals.json`. See [`docs/ALIGNMENT_REVIEW.md`](docs/ALIGNMENT_REVIEW.md).
+Sample code. Failure skill 1.0.1 and standards compliance 1.0.0 were exercised in one lab account; the results in `lab/` are single-run observations, and yours will differ. Evals are in each skill's `evals/evals.json`. See [`docs/ALIGNMENT_REVIEW.md`](docs/ALIGNMENT_REVIEW.md).

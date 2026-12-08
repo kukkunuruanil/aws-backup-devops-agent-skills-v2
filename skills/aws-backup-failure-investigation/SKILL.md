@@ -16,13 +16,13 @@ description: >-
   failures, backup coverage or posture reviews, or backup cost questions.
 metadata:
   author: kukkunuruanil
-  version: "1.0.0"
+  version: "1.0.1"
   summary: "Structured root cause analysis for failed AWS Backup backup and copy jobs, with failure class, change timeline, blast radius and recovery point exposure."
   aws-devops-agent-skills.agent-types: "INCIDENT_RCA, CHAT"
   aws-devops-agent-skills.aws-services: "AWS Backup, AWS IAM, AWS CloudTrail, Amazon EBS"
   aws-devops-agent-skills.technical-domains: "Storage, Operations, Security"
 ---
-<!-- last_verified: 2026-12-03, one baseline run (skill inactive) on Amazon EFS with a disabled vault key. Skill-active runs pending. -->
+<!-- last_verified: 2026-12-08. Version 1.0.0 ran in 4 skill-active and 5 baseline lab runs on Amazon EFS (see evidence/run-log.md). The 1.0.1 changes are NOT yet tested: rerun every fault before publishing. -->
 
 # AWS Backup Failure Investigation
 
@@ -46,8 +46,9 @@ one investigation path. Each path is a separate file in `references/`.
 
 | Status message or state | Failure class and path | Path file |
 |---|---|---|
-| EXPIRED, ABORTED, overlapping job, completion window, vault or resource "does not exist" | Job couldn't start or finish | [path-job-could-not-run.md](references/path-job-could-not-run.md) |
-| "not authorized to perform this operation", "insufficient privileges", tag permission errors | Backup role | [path-backup-role.md](references/path-backup-role.md) |
+| ABORTED with "Backup job was stopped by user." (a person or a script stopped the job) | Job couldn't start or finish | [path-job-could-not-run.md](references/path-job-could-not-run.md) |
+| EXPIRED, overlapping job, completion window, vault or resource "does not exist" | Job couldn't start or finish | [path-job-could-not-run.md](references/path-job-could-not-run.md) |
+| "not authorized to perform this operation", "is not authorized to perform: <action>" naming the backup role, "insufficient privileges", tag permission errors | Backup role | [path-backup-role.md](references/path-backup-role.md) |
 | "KMS key is disabled", "KMS key access denied", "KMS validation error", "Given key ID is not accessible" | Encryption key | [path-encryption-key.md](references/path-encryption-key.md) |
 | Copy job: "same organization", "default Backup service managed key", "Access Denied trying to call AWS Backup service", tag policy | Copy destination | [path-copy-destination.md](references/path-copy-destination.md) |
 | "lifecycle is outside the valid range for backup vault" | Vault Lock retention | [path-vault-lock-retention.md](references/path-vault-lock-retention.md) |
@@ -66,6 +67,12 @@ one investigation path. Each path is a separate file in `references/`.
 
 Each path ends by naming the next path to try if it doesn't explain the
 failure. The failure class label in the root cause is the path name.
+
+**Use exactly one of these six class labels, spelled as shown, and never a
+paraphrase:** `Job couldn't start or finish`, `Backup role`, `Encryption key`,
+`Copy destination`, `Vault Lock retention`, `Unclassified`. A job that a
+person or script stopped is `Job couldn't start or finish`, never
+`Unclassified`.
 
 ## When to Use This Skill
 
@@ -166,7 +173,11 @@ gaps reach the investigation summary. Put the conclusion and the fix in the
 root cause finding, not in a chat message. Record each piece of evidence as an
 observation and link it to the finding it supports.
 
-Write the root cause finding description in this order, using these labels:
+Write the root cause finding description as nine lines in this order. Start
+each line with its label exactly as written, followed by a colon, and don't
+merge lines or rename labels: `Failure class:`, `Cause:`, `Proof:`,
+`Documented behavior:`, `Timeline:`, `Blast radius:`, `Exposure:`, `Fix:`,
+`Ruled out:`.
 
 1. **Failure class:** the path name: `Job couldn't start or finish`,
    `Backup role`, `Encryption key`, `Copy destination`,
@@ -176,8 +187,11 @@ Write the root cause finding description in this order, using these labels:
    parameters) or the configuration value (for example `KeyState: Disabled`,
    `MinRetentionDays: 30` against `DeleteAfterDays: 7`).
 4. **Documented behavior:** one sentence on why that value causes this
-   failure, with the AWS Backup Developer Guide page that says so (from
-   Step 6).
+   failure, ending with the AWS Backup Developer Guide page title and URL
+   from Step 6, for example "(Vault Lock,
+   https://docs.aws.amazon.com/aws-backup/latest/devguide/vault-lock.html)".
+   This line is required. If no page confirms the behavior, write
+   "Observed in this account, not confirmed in documentation".
 5. **Timeline:** last successful job, change, first failure, with times in UTC.
 6. **Blast radius:** other affected jobs, vaults, or plans, or "None found"
    with what was checked.
@@ -211,7 +225,8 @@ draft against it before anyone sees it.
 2. Match each statement to a row in the reference file. If you can open AWS
    documentation during the task, open the linked page and confirm it there.
 3. For each statement:
-   - **Confirmed:** keep it, and cite the page under Documented behavior.
+   - **Confirmed:** keep it, and cite the page title and URL (taken from
+     the reference file) on the Documented behavior line.
    - **Contradicted:** remove it, and revisit the failure class. A cause that
      rests on a contradicted statement isn't proven.
    - **Not found:** keep it only if an API result in this session shows it,
@@ -258,6 +273,11 @@ draft against it before anyone sees it.
 - **One cause, then context.** Name the primary cause. Put other true findings
   under Blast radius or a separate finding, not in the cause.
 - **Escalate** when no path confirms a cause.
+- **Redacted policy names.** CloudTrail can hide the name of a detached
+  managed policy. Don't guess it silently. List the policies attached to the
+  backup role and to `AWSBackupDefaultServiceRole` if it exists
+  (`iam:ListAttachedRolePolicies`), name the one the default role has and this
+  role lacks, and label it "inferred from the default service role".
 
 ## Gotchas
 

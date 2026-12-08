@@ -15,7 +15,7 @@ metadata:
   author: kukkunuruanil
   version: "1.0.0"
   summary: "Find and rank AWS Backup spend that your retention and copy standards don't require, with evidence and the risk of acting."
-  aws-devops-agent-skills.agent-types: "CHAT, PREVENTION"
+  aws-devops-agent-skills.agent-types: "GENERIC"
   aws-devops-agent-skills.aws-services: "AWS Backup"
   aws-devops-agent-skills.technical-domains: "Cost Optimization, Storage"
 ---

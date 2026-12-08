@@ -23,4 +23,4 @@ Sample prompts:
 
 ## Status
 
-Version 1.0.0. Not yet tested against seeded gaps.
+Version 1.0.1 behavior (Standards used block) was exercised against seeded gaps in one lab account. See `lab/TEST_PLAN.md`, tests T1 and T2.

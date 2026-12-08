@@ -14,6 +14,7 @@ Source column: **EB** = AWS Backup EventBridge documentation, **TS** = AWS Backu
 | "Backup job failed because backup vault ... does not exist." | FAILED | Job couldn't start or finish | Plan points at a deleted vault. `DescribeBackupVault`, then `DeleteBackupVault` in CloudTrail. | EB |
 | "You are not authorized to perform this operation" | FAILED | Backup role | Role permissions. Check role policies and trust. | KC |
 | "Backup job failed because of insufficient privileges" | FAILED | Backup role | Same. | KC |
+| "User: arn:aws:sts::<account>:assumed-role/<backup role>/AWSBackup-<backup role> is not authorized to perform: elasticfilesystem:DescribeTags on the specified resource" | FAILED | Backup role | The backup role lacks a permission for the resource type (EFS in the lab, after `AWSBackupServiceRolePolicyForBackup` was detached). The message names the role and the missing action. Check attached policies, then `DetachRolePolicy` in CloudTrail. | LAB |
 | "Access denied exception while trying to list tags" | FAILED | Backup role | Role lacks tag permissions on the resource. | EB |
 | `ProcessBackupPlanSelection` event with `tag:GetResources` error | n/a | Backup role | SCP denies `tag:GetResources` for tag-based selections. | TS |
 | "KMS key is disabled" | FAILED | Encryption key | Vault key for a fully managed resource type (EFS in the lab). `DescribeKey` on the vault's `EncryptionKeyArn`, then `DisableKey` in CloudTrail. | LAB |
